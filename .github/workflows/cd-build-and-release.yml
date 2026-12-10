@@ -96,7 +96,7 @@ jobs:
     runs-on: "ubuntu-latest"
     strategy:
       matrix:
-        GODOT_VERSIONS: ["4.5.0", "4.5.1", "4.5.2", "4.6.0", "4.6.1", "4.6.2", "4.6.3", "4.7.0", "4.7.1", "4.7.2"]
+        GODOT_VERSIONS: ["4.7.2"]
     steps:
     - uses: actions/checkout@v7
 
@@ -138,10 +138,10 @@ jobs:
     name: Compiling iOS (Godot ${{matrix.GODOT_VERSIONS}})
     needs: initialize
     if: needs.initialize.outputs.should_build == 'true'
-    runs-on: "macos-latest"
+    runs-on: [self-hosted, macOS]
     strategy:
       matrix:
-        GODOT_VERSIONS: ["4.5.0", "4.5.1", "4.5.2", "4.6.0", "4.6.1", "4.6.2", "4.6.3", "4.7.0", "4.7.1", "4.7.2"]
+        GODOT_VERSIONS: ["4.7.2"]
     steps:
     - uses: actions/checkout@v7
 
@@ -152,11 +152,13 @@ jobs:
         echo "CURRENT_GODOT_VERSION=${CV}" >> $GITHUB_ENV
 
     - name: Cache & Load Python/SPM
+      if: github.repository == 'poingstudios/godot-admob-plugin'
       uses: actions/setup-python@v7
       with:
         python-version: '3.x'
 
     - name: Install scons
+      if: github.repository == 'poingstudios/godot-admob-plugin'
       run: python -m pip install scons
 
     - name: Cache iOS build artifacts
@@ -256,14 +258,17 @@ jobs:
         gh release create "$VERSION" release-artifacts/* --title "$VERSION" --generate-notes --latest
 
     - name: Set up Python
+      if: github.repository == 'poingstudios/godot-admob-plugin'
       uses: actions/setup-python@v7
       with:
         python-version: '3.8'
 
     - name: Install requests
+      if: github.repository == 'poingstudios/godot-admob-plugin'
       run: pip install requests
 
     - name: Upload to Godot Asset Library
+      if: github.repository == 'poingstudios/godot-admob-plugin'
       env:
         ASSET_LIB_USER: ${{ secrets.ASSET_LIBRARY_USERNAME }}
         ASSET_LIB_PASS: ${{ secrets.ASSET_LIBRARY_PASSWORD }}
